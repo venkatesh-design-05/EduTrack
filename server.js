@@ -61,6 +61,61 @@ const PORT = Number(process.env.PORT || 3000);
 const IS_VERCEL = isVercelEnvironment();
 const EFFECTIVE_SESSION_SECRET = getEffectiveSessionSecret();
 
+function ensureBootstrapSuperAdmin(db) {
+  const email = emailNorm(process.env.SUPERADMIN_EMAIL);
+  const password = String(process.env.SUPERADMIN_PASSWORD || '');
+  const name = String(process.env.SUPERADMIN_NAME || 'Super Admin').trim() || 'Super Admin';
+  if (!isValidEmail(email)) return false;
+
+  const existing = db.users.find((u) => emailNorm(u.email) === email);
+  if (existing) {
+    let changed = false;
+    if (existing.role !== 'superadmin') {
+      existing.role = 'superadmin';
+      changed = true;
+    }
+    if (existing.approvalStatus !== 'approved') {
+      existing.approvalStatus = 'approved';
+      changed = true;
+    }
+    if (!existing.verified || !existing.emailVerified) {
+      existing.verified = true;
+      existing.emailVerified = true;
+      changed = true;
+    }
+    if (existing.active === false) {
+      existing.active = true;
+      changed = true;
+    }
+    if (password.length >= 6 && (!existing.passwordHash || IS_VERCEL)) {
+      const alreadyMatches = existing.passwordHash ? bcrypt.compareSync(password, existing.passwordHash) : false;
+      if (!alreadyMatches) {
+        existing.passwordHash = bcrypt.hashSync(password, 12);
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  if (password.length < 6) return false;
+  db.users.push({
+    id: crypto.randomUUID(),
+    name,
+    email,
+    role: 'superadmin',
+    approvalStatus: 'approved',
+    verified: true,
+    emailVerified: true,
+    mobileVerified: true,
+    active: true,
+    provider: 'email',
+    passwordHash: bcrypt.hashSync(password, 12),
+    createdAt: new Date().toISOString(),
+    lastLoginAt: null
+  });
+  return true;
+}
+
 function setAuthFallbackCookie(req, res, user, maxAgeMs = 8 * 60 * 60 * 1000) {
   const token = signAuthToken(user, EFFECTIVE_SESSION_SECRET, maxAgeMs);
   res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions(req, process.env, maxAgeMs));
@@ -235,13 +290,15 @@ if (googleReady()) {
           const email = emailNorm(profile.emails?.[0]?.value);
           if (!email) return done(new Error('Google did not return an email address.'));
           const db = readDb();
+          const configuredSuperEmail = emailNorm(process.env.SUPERADMIN_EMAIL);
+          const isConfiguredSuper = Boolean(configuredSuperEmail && email === configuredSuperEmail);
           let user = db.users.find((x) => x.email === email);
           if (!user) {
             user = {
               id: crypto.randomUUID(),
               name: profile.displayName || email.split('@')[0],
               email,
-              role: 'student',
+              role: isConfiguredSuper ? 'superadmin' : 'student',
               approvalStatus: 'approved',
               verified: true,
               emailVerified: true,
@@ -253,6 +310,11 @@ if (googleReady()) {
             };
             db.users.push(user);
           } else {
+            if (isConfiguredSuper) {
+              user.role = 'superadmin';
+              user.approvalStatus = 'approved';
+              user.active = true;
+            }
             if (user.active === false) {
               return done(null, false, { message: 'Account is suspended.' });
             }
@@ -735,6 +797,11 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
   }
 
   const db = readDb();
+  if (IS_VERCEL && email === emailNorm(process.env.SUPERADMIN_EMAIL)) {
+    if (ensureBootstrapSuperAdmin(db)) {
+      writeDb(db);
+    }
+  }
   const ip = getClientIp(req);
   const user = db.users.find((x) => emailNorm(x.email) === email);
 
@@ -1839,28 +1906,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
 const bcryptSyncBootstrap = (() => {
-  const email = emailNorm(process.env.SUPERADMIN_EMAIL);
-  const password = String(process.env.SUPERADMIN_PASSWORD || '');
-  const name = String(process.env.SUPERADMIN_NAME || 'Super Admin').trim() || 'Super Admin';
-  if (!isValidEmail(email) || password.length < 6) return;
   try {
     const db = readDb();
-    if (!db.users.some((u) => u.email === email)) {
-      db.users.push({
-        id: crypto.randomUUID(),
-        name,
-        email,
-        role: 'superadmin',
-        approvalStatus: 'approved',
-        verified: true,
-        emailVerified: true,
-        mobileVerified: true,
-        active: true,
-        provider: 'email',
-        passwordHash: bcrypt.hashSync(password, 12),
-        createdAt: new Date().toISOString(),
-        lastLoginAt: null
-      });
+    if (ensureBootstrapSuperAdmin(db)) {
       writeDb(db);
     }
   } catch (err) {
