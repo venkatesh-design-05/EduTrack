@@ -41,6 +41,16 @@ const { createCommunityRouter } = require('./routes/community');
 const { createFacultyRouter } = require('./routes/faculty');
 const { createNotification } = require('./lib/notify');
 const { getLiveRecaptchaConfig, verifyRecaptchaToken } = require('./lib/recaptcha');
+const {
+  AUTH_COOKIE_NAME,
+  isVercelEnvironment,
+  resolveGoogleCallbackUrl,
+  getEffectiveSessionSecret,
+  getAuthCookieOptions,
+  parseCookies,
+  signAuthToken,
+  verifyAuthToken
+} = require('./lib/oauth');
 const { searchUniversities, getCountries } = require('./lib/universities');
 const { searchGlobalInstitutions, normalizeType } = require('./lib/institutions');
 
@@ -48,6 +58,13 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT || 3000);
+const IS_VERCEL = isVercelEnvironment();
+const EFFECTIVE_SESSION_SECRET = getEffectiveSessionSecret();
+
+function setAuthFallbackCookie(req, res, user, maxAgeMs = 8 * 60 * 60 * 1000) {
+  const token = signAuthToken(user, EFFECTIVE_SESSION_SECRET, maxAgeMs);
+  res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions(req, process.env, maxAgeMs));
+}
 
 function sanitizeInstitutionData(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -111,7 +128,7 @@ app.use(
     crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
     crossOriginResourcePolicy: { policy: 'cross-origin' },
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
-    hsts: process.env.VERCEL === '1' || String(process.env.COOKIE_SECURE || 'false') === 'true'
+    hsts: IS_VERCEL || String(process.env.COOKIE_SECURE || 'false').toLowerCase() === 'true'
   })
 );
 app.use('/api/documents', express.json({ limit: '15mb' }));
@@ -125,19 +142,72 @@ app.use((err, req, res, next) => {
 app.use(
   session({
     name: 'edutrack.sid',
-    secret: process.env.SESSION_SECRET || 'change-this-development-secret',
+    secret: EFFECTIVE_SESSION_SECRET,
+    proxy: true,
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.VERCEL === '1' || String(process.env.COOKIE_SECURE || 'false') === 'true',
+      secure: String(process.env.COOKIE_SECURE || 'false').toLowerCase() === 'true' ? true : 'auto',
       maxAge: 8 * 60 * 60 * 1000
     }
   })
 );
 app.use(passport.initialize());
 app.use(passport.session());
+app.use((req, res, next) => {
+  if (req.user) return next();
+  const cookies = parseCookies(req.headers.cookie);
+  const rawToken = cookies[AUTH_COOKIE_NAME];
+  if (!rawToken) return next();
+  const claims = verifyAuthToken(rawToken, EFFECTIVE_SESSION_SECRET);
+  if (!claims) return next();
+  let db = null;
+  let user = null;
+  try {
+    db = readDb();
+    user = db.users.find((u) => u.id === claims.uid || u.email === emailNorm(claims.email)) || null;
+  } catch {
+    db = null;
+  }
+  if (user) {
+    if (user.active === false) return next();
+    if (user.role === 'teacher' && user.approvalStatus !== 'approved') return next();
+    req.user = user;
+    return next();
+  }
+  if (IS_VERCEL) {
+    const recoveredUser = {
+      id: claims.uid,
+      name: claims.name || claims.email.split('@')[0],
+      email: emailNorm(claims.email),
+      role: claims.role || 'student',
+      approvalStatus: claims.approvalStatus || 'approved',
+      verified: true,
+      emailVerified: true,
+      active: true,
+      provider: claims.provider || 'google',
+      institution: claims.institution || '',
+      avatar: claims.avatar || null,
+      createdAt: new Date().toISOString(),
+      lastLoginAt: new Date().toISOString()
+    };
+    if (recoveredUser.role === 'teacher' && recoveredUser.approvalStatus !== 'approved') {
+      return next();
+    }
+    req.user = recoveredUser;
+    if (db) {
+      try {
+        db.users.push(recoveredUser);
+        writeDb(db);
+      } catch {
+        // ignore read-only or ephemeral write failures during recovery
+      }
+    }
+  }
+  return next();
+});
 
 passport.serializeUser((u, done) => done(null, u.id));
 passport.deserializeUser((id, done) => {
@@ -157,9 +227,8 @@ if (googleReady()) {
       {
         clientID: process.env.GOOGLE_CLIENT_ID,
         clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        callbackURL:
-          process.env.GOOGLE_CALLBACK_URL ||
-          `${String(process.env.APP_BASE_URL || 'http://edutrack:3000').replace(/\/$/, '')}/auth/google/callback`
+        callbackURL: resolveGoogleCallbackUrl({ env: process.env, port: PORT }),
+        proxy: true
       },
       (accessToken, refreshToken, profile, done) => {
         try {
@@ -175,6 +244,7 @@ if (googleReady()) {
               role: 'student',
               approvalStatus: 'approved',
               verified: true,
+              emailVerified: true,
               active: true,
               provider: 'google',
               avatar: profile.photos?.[0]?.value || null,
@@ -190,6 +260,7 @@ if (googleReady()) {
               return done(null, false, { message: 'Teacher account is pending admin approval.' });
             }
             user.verified = true;
+            user.emailVerified = true;
             user.avatar = profile.photos?.[0]?.value || user.avatar;
             user.lastLoginAt = new Date().toISOString();
           }
@@ -251,9 +322,11 @@ app.use(createFacultyRouter());
 function reqLogin(req, res, user, rememberMe = false) {
   req.login(user, (err) => {
     if (err) return res.status(500).json({ error: 'Could not create session.' });
+    const ttlMs = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 8 * 60 * 60 * 1000;
     if (req.session?.cookie) {
-      req.session.cookie.maxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 8 * 60 * 60 * 1000;
+      req.session.cookie.maxAge = ttlMs;
     }
+    setAuthFallbackCookie(req, res, user, ttlMs);
     if (typeof req.session?.save === 'function') {
       return req.session.save((saveErr) => {
         if (saveErr) return res.status(500).json({ error: 'Could not persist session.' });
@@ -814,29 +887,62 @@ app.post('/api/auth/reset-password', otpLimiter, async (req, res) => {
 
 // Auth: Google OAuth
 if (googleReady()) {
-  app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
-  app.get(
-    '/auth/google/callback',
-    passport.authenticate('google', { failureRedirect: '/?authError=google' }),
-    (req, res) => res.redirect('/')
-  );
+  app.get('/auth/google', (req, res, next) => {
+    const callbackURL = resolveGoogleCallbackUrl({ req, env: process.env, port: PORT });
+    return passport.authenticate('google', {
+      scope: ['profile', 'email'],
+      callbackURL
+    })(req, res, next);
+  });
+
+  app.get('/auth/google/callback', (req, res, next) => {
+    const callbackURL = resolveGoogleCallbackUrl({ req, env: process.env, port: PORT });
+    return passport.authenticate('google', { callbackURL }, (err, user, info) => {
+      if (err || !user) {
+        const msg = String(info?.message || err?.message || '').toLowerCase();
+        if (msg.includes('suspended')) return res.redirect('/?authError=suspended');
+        if (msg.includes('pending')) return res.redirect('/?authError=pending-teacher');
+        return res.redirect('/?authError=google');
+      }
+      return req.logIn(user, (loginErr) => {
+        if (loginErr) return res.redirect('/?authError=google');
+        const ttlMs = 8 * 60 * 60 * 1000;
+        if (req.session?.cookie) {
+          req.session.cookie.maxAge = ttlMs;
+        }
+        setAuthFallbackCookie(req, res, user, ttlMs);
+        if (typeof req.session?.save === 'function') {
+          return req.session.save(() => res.redirect('/'));
+        }
+        return res.redirect('/');
+      });
+    })(req, res, next);
+  });
 } else {
   app.get('/auth/google', (req, res) => res.redirect('/?authError=google-config'));
+  app.get('/auth/google/callback', (req, res) => res.redirect('/?authError=google-config'));
 }
 
 // Auth: Logout
 app.post('/api/auth/logout', (req, res) => {
+  const cookieOpts = getAuthCookieOptions(req, process.env);
+  const clearOpts = {
+    httpOnly: cookieOpts.httpOnly,
+    sameSite: cookieOpts.sameSite,
+    secure: cookieOpts.secure,
+    path: cookieOpts.path
+  };
   req.logout((err) => {
     if (err) return res.status(500).json({ error: 'Logout failed.' });
-    if (req.session) {
-      req.session.destroy(() => {
-        res.clearCookie('edutrack.sid');
-        res.json({ ok: true });
-      });
-    } else {
-      res.clearCookie('edutrack.sid');
+    const finish = () => {
+      res.clearCookie('edutrack.sid', clearOpts);
+      res.clearCookie(AUTH_COOKIE_NAME, clearOpts);
       res.json({ ok: true });
+    };
+    if (req.session) {
+      return req.session.destroy(finish);
     }
+    return finish();
   });
 });
 

@@ -5431,7 +5431,9 @@ if (replayBtn) {
           ? 'Google Sign-In is not configured yet in .env.'
           : code === 'suspended'
             ? 'Your account is suspended.'
-            : 'Google Sign-In failed. Please try again.';
+            : code === 'pending-teacher'
+              ? 'Your teacher account is pending admin approval.'
+              : 'Google Sign-In failed. Please try again.';
       toast(msg);
       setMsg('loginMsg', msg);
     }
