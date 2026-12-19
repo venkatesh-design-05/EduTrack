@@ -226,15 +226,25 @@ app.use((req, res, next) => {
   if (!rawToken) return next();
   const claims = verifyAuthToken(rawToken, EFFECTIVE_SESSION_SECRET);
   if (!claims) return next();
+  const configuredSuperEmail = emailNorm(cleanEnvSecretVal(process.env.SUPERADMIN_EMAIL));
+  const isConfiguredSuper = Boolean(configuredSuperEmail && emailNorm(claims.email) === configuredSuperEmail);
   let db = null;
   let user = null;
   try {
     db = readDb();
+    if (IS_VERCEL && isConfiguredSuper && ensureBootstrapSuperAdmin(db)) {
+      writeDb(db);
+    }
     user = db.users.find((u) => u.id === claims.uid || u.email === emailNorm(claims.email)) || null;
   } catch {
     db = null;
   }
   if (user) {
+    if (isConfiguredSuper) {
+      user.role = 'superadmin';
+      user.approvalStatus = 'approved';
+      user.active = true;
+    }
     if (user.active === false) return next();
     if (user.role === 'teacher' && user.approvalStatus !== 'approved') return next();
     req.user = user;
@@ -245,8 +255,8 @@ app.use((req, res, next) => {
       id: claims.uid,
       name: claims.name || claims.email.split('@')[0],
       email: emailNorm(claims.email),
-      role: claims.role || 'student',
-      approvalStatus: claims.approvalStatus || 'approved',
+      role: isConfiguredSuper ? 'superadmin' : claims.role || 'student',
+      approvalStatus: isConfiguredSuper ? 'approved' : claims.approvalStatus || 'approved',
       verified: true,
       emailVerified: true,
       active: true,
@@ -275,8 +285,15 @@ app.use((req, res, next) => {
 passport.serializeUser((u, done) => done(null, u.id));
 passport.deserializeUser((id, done) => {
   try {
-    const user = readDb().users.find((x) => x.id === id);
+    const db = readDb();
+    const user = db.users.find((x) => x.id === id);
     if (!user || user.active === false) return done(null, false);
+    const configuredSuperEmail = emailNorm(cleanEnvSecretVal(process.env.SUPERADMIN_EMAIL));
+    if (configuredSuperEmail && emailNorm(user.email) === configuredSuperEmail && user.role !== 'superadmin') {
+      user.role = 'superadmin';
+      user.approvalStatus = 'approved';
+      writeDb(db);
+    }
     if (user.role === 'teacher' && user.approvalStatus !== 'approved') return done(null, false);
     done(null, user);
   } catch (err) {
@@ -333,6 +350,10 @@ if (googleReady()) {
             user.emailVerified = true;
             user.avatar = profile.photos?.[0]?.value || user.avatar;
             user.lastLoginAt = new Date().toISOString();
+          }
+          if (isConfiguredSuper) {
+            ensureBootstrapSuperAdmin(db);
+            user = db.users.find((x) => emailNorm(x.email) === email) || user;
           }
           writeDb(db);
           done(null, user);
@@ -827,7 +848,9 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
     return res.status(403).json({ error: 'Your account is not verified yet. Complete verification first.' });
   }
   if (!user.passwordHash) {
-    return res.status(400).json({ error: 'This account uses Google Sign-In. Please click Continue with Google.' });
+    return res.status(400).json({
+      error: 'This account uses Google Sign-In and has no email password yet. Click Continue with Google, or use Forgot password? to set a password.'
+    });
   }
 
   const valid = await bcrypt.compare(password, user.passwordHash);
