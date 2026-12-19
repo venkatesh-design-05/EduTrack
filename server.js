@@ -61,10 +61,18 @@ const PORT = Number(process.env.PORT || 3000);
 const IS_VERCEL = isVercelEnvironment();
 const EFFECTIVE_SESSION_SECRET = getEffectiveSessionSecret();
 
+function cleanEnvSecretVal(raw) {
+  const s = String(raw || '').replace(/[\r\n]+/g, '').trim();
+  if (s.length >= 2 && ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'")))) {
+    return s.slice(1, -1).trim();
+  }
+  return s;
+}
+
 function ensureBootstrapSuperAdmin(db) {
-  const email = emailNorm(process.env.SUPERADMIN_EMAIL);
-  const password = String(process.env.SUPERADMIN_PASSWORD || '');
-  const name = String(process.env.SUPERADMIN_NAME || 'Super Admin').trim() || 'Super Admin';
+  const email = emailNorm(cleanEnvSecretVal(process.env.SUPERADMIN_EMAIL));
+  const password = cleanEnvSecretVal(process.env.SUPERADMIN_PASSWORD);
+  const name = cleanEnvSecretVal(process.env.SUPERADMIN_NAME) || 'Super Admin';
   if (!isValidEmail(email)) return false;
 
   const existing = db.users.find((u) => emailNorm(u.email) === email);
@@ -290,7 +298,7 @@ if (googleReady()) {
           const email = emailNorm(profile.emails?.[0]?.value);
           if (!email) return done(new Error('Google did not return an email address.'));
           const db = readDb();
-          const configuredSuperEmail = emailNorm(process.env.SUPERADMIN_EMAIL);
+          const configuredSuperEmail = emailNorm(cleanEnvSecretVal(process.env.SUPERADMIN_EMAIL));
           const isConfiguredSuper = Boolean(configuredSuperEmail && email === configuredSuperEmail);
           let user = db.users.find((x) => x.email === email);
           if (!user) {
@@ -797,7 +805,7 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
   }
 
   const db = readDb();
-  if (IS_VERCEL && email === emailNorm(process.env.SUPERADMIN_EMAIL)) {
+  if (IS_VERCEL && email === emailNorm(cleanEnvSecretVal(process.env.SUPERADMIN_EMAIL))) {
     if (ensureBootstrapSuperAdmin(db)) {
       writeDb(db);
     }
