@@ -1,0 +1,1632 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta id="colorSchemeMeta" name="color-scheme" content="dark">
+  <title>EduTrack — AI-Powered Higher Education &amp; Student Career Platform</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('edutrack_theme');
+        var mode = saved === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', mode);
+        var meta = document.getElementById('colorSchemeMeta');
+        if (meta) meta.setAttribute('content', mode);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb-glow orb-1"></span>
+    <span class="orb-glow orb-2"></span>
+    <span class="grid-overlay"></span>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- AUTH VIEW -->
+  <section id="authView" class="auth-layout">
+    <aside class="hero">
+      <div class="brand"><i>E</i> <span>EduTrack</span></div>
+      <div class="hero-copy">
+        <small class="hero-badge"><span class="live-dot"></span> AI-POWERED HIGHER EDUCATION PLATFORM</small>
+        <h1>Make your next<br><em>move count.</em></h1>
+        <p><strong>One Platform. Every Opportunity. A Clearer Path to the Future.</strong> Discover universities worldwide, verify documents, match verified scholarships, and get Gemini AI guidance.</p>
+        <div class="steps">
+          <div class="step-card"><b>01</b><span>Discover Universities</span></div>
+          <div class="step-card"><b>02</b><span>Track Applications</span></div>
+          <div class="step-card"><b>03</b><span>AI Guidance</span></div>
+        </div>
+      </div>
+      <small class="foot">EDUTRACK · BLACK &amp; ORANGE EDITION · SECURE ROLE-BASED ACCESS</small>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="mobile-brand"><div class="brand"><i>E</i> <span>EduTrack</span></div></div>
+        <div class="auth-top-row">
+          <small class="eyebrow">WELCOME TO EDUTRACK</small>
+          <div class="row-actions" style="gap:6px">
+            <button type="button" class="sound-btn theme-btn" data-theme-toggle title="Switch Dark / Light theme" aria-label="Toggle theme">🌙 Dark</button>
+            <button type="button" class="sound-btn" data-sound-toggle title="Toggle UI sounds">🔊 Sound On</button>
+          </div>
+        </div>
+        <h2 id="authTitle">Welcome back</h2>
+        <p id="authSubtitle">Sign in with Google or your email address.</p>
+
+        <button id="googleBtn" type="button" class="google">
+          <span class="g-mark">G</span>
+          <span id="googleBtnText">Continue with Google</span>
+          <span id="googleBadge" class="mini-pill hide">Setup needed</span>
+        </button>
+
+        <div class="or"><span>or continue with credentials</span></div>
+
+        <div class="tabs" id="authTabs">
+          <button id="loginTab" type="button" class="active">Sign in</button>
+          <button id="signupTab" type="button">Enroll / Sign up</button>
+        </div>
+
+        <!-- LOGIN FORM (Email + Password + Remember Me + Forgot Password) -->
+        <form id="loginForm">
+          <label for="loginIdentifier">Email address</label>
+          <input id="loginIdentifier" type="email" placeholder="you@college.edu or name@gmail.com" autocomplete="email" required>
+          <label for="loginPassword">Password</label>
+          <div class="pw-wrap">
+            <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Show password">Show</button>
+          </div>
+          <div class="remember-row">
+            <label class="check-label"><input id="rememberMe" type="checkbox"> Remember me (30 days)</label>
+            <button type="button" id="forgotBtn" class="link-btn">Forgot password?</button>
+          </div>
+          <div id="loginRecaptchaWrap" class="recaptcha-wrap hide">
+            <div id="loginRecaptchaBox" class="recaptcha-slot"></div>
+            <small id="loginRecaptchaStatus" class="recaptcha-status hide"></small>
+          </div>
+          <button id="loginSubmit" type="submit" class="primary wide">Sign in <span>→</span></button>
+          <p id="loginMsg" class="msg"></p>
+        </form>
+
+        <!-- FORGOT / RESET PASSWORD -->
+        <form id="forgotForm" class="hide">
+          <button type="button" id="backFromForgot" class="back">← Back to Sign in</button>
+          <h3>Reset your password</h3>
+          <p>Enter your registered email address to receive a 6-digit reset code.</p>
+          <label for="forgotEmail">Email address</label>
+          <input id="forgotEmail" type="email" placeholder="you@college.edu or name@gmail.com" required>
+          <button id="forgotSubmit" type="submit" class="primary wide">Send reset code <span>→</span></button>
+          <p id="forgotMsg" class="msg"></p>
+        </form>
+
+        <form id="resetForm" class="hide">
+          <button type="button" id="backFromReset" class="back">← Back</button>
+          <h3>Create a new password</h3>
+          <p id="resetSubtext">Enter the 6-digit code sent to your email and set a new password.</p>
+          <label for="resetCode">6-digit reset code</label>
+          <input id="resetCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+          <label for="resetNewPw">New password</label>
+          <div class="pw-wrap">
+            <input id="resetNewPw" type="password" placeholder="8+ chars, upper, lower & number" minlength="8" required>
+            <button type="button" class="pw-toggle" data-target="resetNewPw" aria-label="Show password">Show</button>
+          </div>
+          <button id="resetSubmit" type="submit" class="primary wide">Reset password <span>→</span></button>
+          <p id="resetMsg" class="msg"></p>
+        </form>
+
+        <!-- 4-STEP REGISTRATION WIZARD -->
+        <div id="signupWizard" class="hide">
+          <div class="reg-stepper" id="regStepper">
+            <div class="reg-step active" data-step="1">1. Info</div>
+            <div class="reg-step" data-step="2">2. Email</div>
+            <div class="reg-step" data-step="3">3. Pass</div>
+            <div class="reg-step" data-step="4">4. Active</div>
+          </div>
+
+          <!-- Step 1: Info -->
+          <form id="regStep1Form">
+            <label>Enroll as</label>
+            <div class="role-selector" id="enrollRoleSelector">
+              <button type="button" class="role-opt active" data-enroll-role="student">
+                <b>Student</b>
+                <small>Direct activation after Email OTP</small>
+              </button>
+              <button type="button" class="role-opt" data-enroll-role="teacher">
+                <b>Teacher</b>
+                <small>Requires Admin approval</small>
+              </button>
+            </div>
+            <input id="enrollRoleInput" type="hidden" value="student">
+
+            <div id="teacherNotice" class="info-chip hide">
+              Teacher accounts must be approved by an Admin or Super Admin before first sign-in.
+            </div>
+            <div id="enrollInstitutionWrap" class="inst-field-wrap">
+              <label id="signupInstLabel" for="signupInstitution">Which college or institution have you studied at? *</label>
+              <input id="signupInstitution" type="text" placeholder="Type 3+ chars (e.g., BMS, Oxford, MIT)…" autocomplete="off" required>
+              <div id="signupInstDropdown" class="inst-dropdown hide"></div>
+              <div id="signupInstSelected" class="inst-selected hide"></div>
+            </div>
+
+            <label for="signupName">Full name</label>
+            <input id="signupName" type="text" placeholder="Your full name" minlength="2" maxlength="80" autocomplete="name" required>
+            <label for="signupEmail">Email address</label>
+            <input id="signupEmail" type="email" placeholder="you@college.edu or name@gmail.com" autocomplete="email" required>
+            <button id="regStep1Btn" type="submit" class="primary wide">Continue &amp; send Email OTP <span>→</span></button>
+            <p id="regStep1Msg" class="msg"></p>
+          </form>
+
+          <!-- Step 2: Email OTP Verification -->
+          <form id="regStep2Form" class="hide">
+            <button type="button" id="backToStep1" class="back">← Edit info</button>
+            <h3>Verify your Email</h3>
+            <p id="emailOtpSubtext">Enter the 6-digit code sent to your email (expires in 10 minutes).</p>
+            <label for="emailOtpCode">Email OTP code</label>
+            <input id="emailOtpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+            <button id="regStep2Btn" type="submit" class="primary wide">Verify Email &amp; continue <span>→</span></button>
+            <div class="otp-actions">
+              <span style="font-size:11px;color:var(--muted)">Check inbox &amp; spam</span>
+              <button type="button" id="resendEmailOtpBtn" class="link-btn">Resend Email OTP</button>
+            </div>
+            <p id="regStep2Msg" class="msg"></p>
+          </form>
+
+          <!-- Step 3: Password Creation -->
+          <form id="regStep4Form" class="hide">
+            <h3>Create your password</h3>
+            <p>Your email is verified. Set a strong password to activate your account.</p>
+            <label for="signupPassword">Create password</label>
+            <div class="pw-wrap">
+              <input id="signupPassword" type="password" placeholder="8+ chars, upper, lower & number" minlength="8" autocomplete="new-password" required>
+              <button type="button" class="pw-toggle" data-target="signupPassword" aria-label="Show password">Show</button>
+            </div>
+            <div id="pwChecklist" class="pw-rules">
+              <span data-rule="len">• 8+ characters</span>
+              <span data-rule="upper">• Uppercase</span>
+              <span data-rule="lower">• Lowercase</span>
+              <span data-rule="num">• Number</span>
+            </div>
+            <label for="signupConfirm">Confirm password</label>
+            <input id="signupConfirm" type="password" placeholder="Re-enter your password" minlength="8" autocomplete="new-password" required>
+            <div id="regRecaptchaWrap" class="recaptcha-wrap hide">
+              <div id="regRecaptchaBox" class="recaptcha-slot"></div>
+              <small id="regRecaptchaStatus" class="recaptcha-status hide"></small>
+            </div>
+            <button id="regStep4Btn" type="submit" class="primary wide">Activate account <span>→</span></button>
+            <p id="regStep4Msg" class="msg"></p>
+          </form>
+
+          <!-- Step 5: Account Activated / Pending Teacher Approval -->
+          <div id="regStep5Box" class="pending-box hide">
+            <div class="pending-icon" id="step5Icon">✓</div>
+            <h3 id="step5Title">Account Activated!</h3>
+            <p id="step5Msg">Your account is verified and active. Sign in now to open your dashboard.</p>
+            <button type="button" id="goToLoginBtn" class="primary wide">Continue to Sign in <span>→</span></button>
+          </div>
+        </div>
+
+        <small class="legal">Role-based access supports Student, Teacher, College Admin, and Super Admin workspaces. · <button type="button" id="replayWelcomeBtn" class="link-btn">Welcome Notice</button></small>
+      </div>
+    </main>
+  </section>
+
+  <!-- APP SHELL -->
+  <section id="appView" class="shell hide">
+    <div id="sidebarBackdrop" class="sidebar-backdrop hide"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="side-top">
+        <div class="brand"><i>E</i> <span>EduTrack</span></div>
+        <button id="closeSidebar" type="button" class="icon-btn mobile-only" aria-label="Close navigation">✕</button>
+      </div>
+
+      <small class="side-label">WORKSPACE</small>
+      <nav>
+        <button class="nav active student-app-nav" data-page="overview"><span>▦</span> Overview</button>
+        <button class="nav student-app-nav" data-page="applications"><span>▤</span> Applications</button>
+        <button class="nav student-app-nav" data-page="universities"><span>⌕</span> Universities</button>
+        <button class="nav student-app-nav" data-page="compare"><span>⇄</span> Compare <b id="compareNavCount" class="nav-badge">0</b></button>
+        <button class="nav student-app-nav" data-page="favourites"><span>★</span> Saved <b id="favNavCount" class="nav-badge">0</b></button>
+        <button class="nav student-app-nav" data-page="documents"><span>▣</span> Documents <b id="docNavCount" class="nav-badge">0</b></button>
+        <button class="nav student-app-nav" data-page="scholarships"><span>◇</span> Scholarships <b id="schNavCount" class="nav-badge">0</b></button>
+        <button class="nav" data-page="notifications"><span>🔔</span> Notifications <b id="notifNavBadge" class="nav-badge warn hide">0</b></button>
+        <button class="nav" data-page="updates"><span>✦</span> Updates &amp; Notices</button>
+        <button class="nav" data-page="community"><span>💬</span> Community</button>
+        <button class="nav hide" id="messagesNav" data-page="messages"><span>✉</span> College Chat</button>
+        <button class="nav" data-page="assistant"><span>✧</span> AI Assistant</button>
+        <button class="nav" data-page="profile"><span>⚙</span> Profile &amp; Settings</button>
+      </nav>
+
+      <div id="staffNavGroup" class="nav-group hide">
+        <small class="side-label">TEACHER PORTAL</small>
+        <nav>
+          <button class="nav" data-page="staff"><span>♙</span> Teacher Dashboard</button>
+        </nav>
+      </div>
+
+      <div id="adminNavGroup" class="nav-group hide">
+        <small class="side-label">ADMINISTRATION</small>
+        <nav>
+          <button class="nav" data-page="admin"><span>◈</span> <span id="adminNavLabel">Admin Panel</span> <b id="pendingTeacherBadge" class="nav-badge warn hide">0</b></button>
+        </nav>
+      </div>
+
+      <div class="side-bottom">
+        <div class="help">
+          <b>Need admission advice?</b>
+          <p>Ask EduTrack AI to compare courses, shortlist universities, or build checklists.</p>
+          <button type="button" data-page="assistant">Open AI Assistant →</button>
+        </div>
+        <div class="user">
+          <div class="avatar" id="avatar">S</div>
+          <div class="user-meta" data-page="profile" title="Open profile &amp; settings">
+            <b id="profileName">Student</b>
+            <small id="profileRole">Student account</small>
+          </div>
+          <button id="logout" type="button" title="Sign out" aria-label="Sign out">⎋</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" type="button" class="icon-btn mobile-only" aria-label="Open navigation">☰</button>
+          <span class="breadcrumb">Workspace / <b id="pageName">Overview</b></span>
+        </div>
+        <div class="topbar-right">
+          <div class="notif-wrap">
+            <button id="notifBellBtn" type="button" class="ghost-btn small notif-bell-btn" aria-label="Notifications" title="Notifications">
+              🔔 <span id="notifBellCount" class="bell-badge hide">0</span>
+            </button>
+            <div id="notifPopover" class="notif-popover hide">
+              <div class="notif-pop-head">
+                <b>Recent Notifications</b>
+                <button type="button" id="notifPopReadAllBtn" class="link-btn">Mark all read</button>
+              </div>
+              <div id="notifPopoverList" class="notif-pop-list"></div>
+              <button type="button" id="notifPopViewAllBtn" class="ghost-btn small wide">View Notification Center →</button>
+            </div>
+          </div>
+          <button type="button" class="sound-btn theme-btn" data-theme-toggle title="Switch Dark / Light theme" aria-label="Toggle theme">🌙 Dark</button>
+          <button type="button" class="sound-btn" data-sound-toggle title="Toggle UI sounds">🔊 Sound On</button>
+          <span id="rolePill" class="role-pill">Student</span>
+          <button type="button" class="ghost-btn small" data-page="profile">Settings</button>
+          <button id="topLogout" type="button" class="ghost-btn small">Sign out</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- OVERVIEW PAGE -->
+        <section id="page-overview" class="page">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">YOUR HIGHER EDUCATION JOURNEY</small>
+              <h1 id="greeting">Welcome.</h1>
+              <p>Track applications, explore universities, and monitor your admission progress.</p>
+            </div>
+            <div class="intro-actions">
+              <button type="button" id="downloadReportBtn" class="ghost-btn">Download Report ↓</button>
+              <button type="button" class="ghost-btn" data-page="universities">Explore universities</button>
+              <button type="button" class="primary" data-page="applications">+ Add application</button>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <article class="kpi-card"><small>Total applications</small><b id="total">0</b><span>Tracked across all stages</span></article>
+            <article class="kpi-card"><small>Interested &amp; Applied</small><b id="activeCount">0</b><span>In early pipeline</span></article>
+            <article class="kpi-card"><small>Under review</small><b id="review">0</b><span>Awaiting university decision</span></article>
+            <article class="kpi-card"><small>Accepted offers</small><b id="accepted">0</b><span>Offers received</span></article>
+          </div>
+
+          <div class="overview-grid" style="margin-bottom:18px">
+            <article class="card">
+              <div class="card-head wrap-head">
+                <div><small class="eyebrow">ACADEMIC READINESS</small><h2>Profile completion</h2></div>
+                <span id="profCompPct" class="status">0%</span>
+              </div>
+              <div class="progress-track"><div id="profCompBar" class="progress-fill" style="width:0%"></div></div>
+              <p id="profCompHint" class="sub" style="margin:10px 0 14px">Complete your academic background, skills, and goals for tailored recommendations.</p>
+              <div id="profCompMissing" class="tag-list" style="margin-bottom:14px"></div>
+              <button type="button" class="ghost-btn small" data-page="profile">Update academic profile →</button>
+            </article>
+
+            <article class="card">
+              <div class="card-head wrap-head">
+                <div><small class="eyebrow">DEADLINE TRACKER</small><h2>Upcoming admission deadlines</h2></div>
+                <button type="button" class="link" data-page="applications">Manage →</button>
+              </div>
+              <div id="upcomingDeadlinesList" class="list empty">Add application deadlines to track upcoming cutoffs.</div>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="card">
+              <div class="card-head">
+                <div><small class="eyebrow">PIPELINE BREAKDOWN</small><h2>Application stages</h2></div>
+              </div>
+              <div id="overviewStageChart" class="chart-box"></div>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <div><small class="eyebrow">GEOGRAPHY</small><h2>Applications by country</h2></div>
+              </div>
+              <div id="overviewCountryChart" class="chart-box"></div>
+            </article>
+          </div>
+
+          <div class="overview-grid">
+            <article class="card">
+              <div class="card-head">
+                <div><small class="eyebrow">RECENT ACTIVITY</small><h2>Application tracker</h2></div>
+                <button type="button" class="link" data-page="applications">View all →</button>
+              </div>
+              <div id="recent" class="list empty">Your applications will appear here once you add them.</div>
+            </article>
+
+            <article class="card promo">
+              <div class="orb">✧</div>
+              <small class="eyebrow">PERSONAL STUDY ADVISOR</small>
+              <h2>Meet EduTrack AI</h2>
+              <p>Get personalized guidance on university shortlisting, courses, SOP checklists, and admissions strategy.</p>
+              <div class="promo-stats">
+                <span>Saved universities: <b id="overviewFavCount">0</b></span>
+              </div>
+              <button type="button" class="primary" data-page="assistant">Ask EduTrack AI →</button>
+            </article>
+          </div>
+
+          <div class="overview-grid" style="margin-top:18px">
+            <article class="card">
+              <div class="card-head wrap-head">
+                <div><small class="eyebrow">EXPLORATION HISTORY</small><h2>Recently viewed universities</h2></div>
+                <button type="button" class="link" data-page="universities">Explore →</button>
+              </div>
+              <div id="recentlyViewedList" class="list empty">Universities you inspect will appear here for quick access.</div>
+            </article>
+
+            <article class="card">
+              <div class="card-head wrap-head">
+                <div><small class="eyebrow">JOURNEY LOG</small><h2>Activity timeline</h2></div>
+              </div>
+              <div id="activityTimelineList" class="timeline empty">Your recent actions will appear here.</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- APPLICATIONS PAGE -->
+        <section id="page-applications" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">APPLICATION TRACKER</small>
+              <h1>Applications</h1>
+              <p>Add universities, choose courses, and track every application through all five stages.</p>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div><h2>Add a new application</h2><p class="sub">Search for a university to auto-fill details, or enter manually.</p></div>
+            </div>
+            <form id="appForm" class="form-grid">
+              <div class="field full">
+                <label for="uniSearch">Quick university lookup</label>
+                <input id="uniSearch" placeholder="Type university name (e.g., Oxford, Stanford, Toronto)…">
+                <div id="uniResults" class="suggestions"></div>
+              </div>
+              <div class="field">
+                <label for="uniName">University name *</label>
+                <input id="uniName" required placeholder="University of Oxford">
+              </div>
+              <div class="field">
+                <label for="uniCountry">Country</label>
+                <input id="uniCountry" placeholder="United Kingdom">
+              </div>
+              <div class="field">
+                <label for="uniCity">City / Location</label>
+                <input id="uniCity" placeholder="Oxford">
+              </div>
+              <div class="field">
+                <label for="uniWebsite">Official website</label>
+                <input id="uniWebsite" type="url" placeholder="https://www.ox.ac.uk/">
+              </div>
+              <div class="field">
+                <label for="uniCourse">Course / programme *</label>
+                <input id="uniCourse" required placeholder="MSc Computer Science">
+              </div>
+              <div class="field">
+                <label for="uniStage">Initial stage</label>
+                <select id="uniStage">
+                  <option value="Interested">Interested</option>
+                  <option value="Applied" selected>Applied</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="uniIntake">Target intake</label>
+                <input id="uniIntake" placeholder="Fall 2027">
+              </div>
+              <div class="field">
+                <label for="uniDeadline">Application deadline</label>
+                <input id="uniDeadline" type="date">
+              </div>
+              <div class="field">
+                <label for="uniPriority">Priority level</label>
+                <select id="uniPriority">
+                  <option value="High">High Priority (Dream)</option>
+                  <option value="Target" selected>Target</option>
+                  <option value="Safety">Safety / Backup</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="uniPortalUrl">Application portal URL (optional)</label>
+                <input id="uniPortalUrl" type="url" placeholder="https://apply.university.edu/">
+              </div>
+              <div class="field full">
+                <label for="uniNotes">Personal notes</label>
+                <textarea id="uniNotes" rows="2" placeholder="Scholarship deadline, required IELTS/GRE, documents checklist…"></textarea>
+              </div>
+              <div class="field full form-actions">
+                <button id="appSubmitBtn" type="submit" class="primary">Save application →</button>
+                <span id="appMsg" class="msg inline-msg"></span>
+              </div>
+            </form>
+          </article>
+
+          <div id="appDeadlineBanner" class="banner hide"></div>
+
+          <article class="card">
+            <div class="card-head wrap-head">
+              <div>
+                <h2>All applications</h2>
+                <small id="appCount">0 records</small>
+              </div>
+              <div class="toolbar">
+                <input id="appFilterSearch" class="compact-input" placeholder="Search university or course…">
+                <select id="appFilterStage" class="compact-select">
+                  <option value="all">All stages</option>
+                  <option value="Interested">Interested</option>
+                  <option value="Applied">Applied</option>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Accepted">Accepted</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+                <select id="appFilterSort" class="compact-select">
+                  <option value="recent">Sort: Most recent</option>
+                  <option value="deadline">Sort: Soonest deadline</option>
+                  <option value="readiness">Sort: Checklist progress</option>
+                </select>
+              </div>
+            </div>
+            <div id="appPipelineStrip" class="pipeline-strip"></div>
+            <div id="allApps" class="list empty">No applications added yet.</div>
+          </article>
+        </section>
+
+        <!-- UNIVERSITIES DIRECTORY PAGE -->
+        <section id="page-universities" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">GLOBAL UNIVERSITY EXPLORER</small>
+              <h1>Find universities</h1>
+              <p>Search institutions across countries, inspect courses and locations, save favourites, or apply directly.</p>
+            </div>
+            <div class="intro-actions">
+              <button type="button" class="ghost-btn" data-page="compare">⇄ Compare (<span id="uniCompareCount">0</span>)</button>
+              <button type="button" class="ghost-btn" data-page="favourites">★ View saved (<span id="uniFavCount">0</span>)</button>
+            </div>
+          </div>
+
+          <div id="compareBar" class="banner hide">
+            <span>Selected <b id="compareBarCount">0</b>/4 institutions for comparison.</span>
+            <div class="row-actions">
+              <button type="button" id="openComparePageBtn" class="primary small" data-page="compare">Compare Side-by-Side →</button>
+              <button type="button" id="clearCompareBtn" class="ghost-btn small">Clear</button>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="filter-grid-multi">
+              <input id="directorySearch" placeholder="Keyword (e.g., Oxford, BMS, Engineering, AI)…">
+              <select id="directoryCountry">
+                <option value="all">All countries</option>
+              </select>
+              <input id="directoryStateCity" placeholder="City or state (e.g., Bengaluru, Oxford)">
+              <select id="directoryType">
+                <option value="all">All institution types</option>
+                <option value="University">University</option>
+                <option value="Engineering College">Engineering College</option>
+                <option value="Polytechnic College">Polytechnic College</option>
+                <option value="Degree College">Degree College</option>
+                <option value="Medical College">Medical College</option>
+                <option value="Management College">Management College</option>
+                <option value="Research Institution">Research Institution</option>
+              </select>
+              <input id="directoryCourse" placeholder="Course / specialization (e.g., Computer Science)">
+              <select id="directoryTuitionTier">
+                <option value="all">All tuition policies</option>
+                <option value="Public">Public / Low Tuition Region</option>
+                <option value="Verify">Standard / Official Website</option>
+              </select>
+            </div>
+            <div class="form-actions" style="margin:12px 0">
+              <button class="primary" id="searchBtn" type="button">Search Directory</button>
+              <button class="ghost-btn" id="clearUniBtn" type="button">Reset Filters</button>
+            </div>
+            <div id="directoryStatus" class="subtle-line">Showing featured global universities</div>
+            <div id="directoryResults" class="directory"></div>
+            <p class="fine">Results combine EduTrack verified directory records with OpenAlex, ROR, Wikidata, and Hipo APIs. Never assume unverified fees or deadlines — confirm on official university websites.</p>
+          </article>
+        </section>
+
+        <!-- UNIVERSITY COMPARISON PAGE -->
+        <section id="page-compare" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">SIDE-BY-SIDE EVALUATION</small>
+              <h1>Compare Universities</h1>
+              <p>Compare up to 4 selected institutions across location, institution type, courses, tuition policy, eligibility, scholarships, and deadlines.</p>
+            </div>
+            <div class="intro-actions">
+              <button type="button" class="ghost-btn" data-page="universities">+ Add universities</button>
+              <button type="button" id="clearCompareTopBtn" class="ghost-btn">Clear selection</button>
+            </div>
+          </div>
+
+          <article class="card">
+            <div id="compareTableWrap" class="table-wrap">
+              <div class="empty">Select 2 to 4 universities using "+ Compare" in Universities or Saved to view a side-by-side comparison.</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- SAVED / FAVOURITES PAGE -->
+        <section id="page-favourites" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">SHORTLISTED INSTITUTIONS</small>
+              <h1>Saved universities</h1>
+              <p>Keep track of universities you are considering before submitting applications.</p>
+            </div>
+            <button type="button" class="primary" data-page="universities">+ Browse universities</button>
+          </div>
+          <article class="card">
+            <div id="favouritesList" class="directory"></div>
+          </article>
+        </section>
+
+        <!-- DOCUMENTS VAULT PAGE -->
+        <section id="page-documents" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">PRIVATE DOCUMENT VAULT</small>
+              <h1>Academic Documents</h1>
+              <p>Upload resumes, transcripts, SOPs, certificates, and IDs privately for faculty verification.</p>
+            </div>
+            <span id="docPolicyInfo" class="ai-label">PDF, PNG, JPG, TXT, DOCX · Private Vault</span>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div><h2>Upload document</h2><p class="sub">Files are stored privately and accessible only to you and verified faculty from your college.</p></div>
+            </div>
+            <form id="docUploadForm" class="form-grid">
+              <div class="field">
+                <label for="docTitle">Document title *</label>
+                <input id="docTitle" required minlength="2" maxlength="140" placeholder="B.E. Transcripts (Sem 1-6) or Updated CV">
+              </div>
+              <div class="field">
+                <label for="docCategory">Category *</label>
+                <select id="docCategory">
+                  <option value="Resume">Resume / CV</option>
+                  <option value="Transcript">Academic Transcript</option>
+                  <option value="Certificate">Certificate / Award</option>
+                  <option value="SOP">Statement of Purpose (SOP)</option>
+                  <option value="LOR">Letter of Recommendation (LOR)</option>
+                  <option value="Test Score">Test Score Report</option>
+                  <option value="Identity">Passport / ID</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="docAppSelect">Link to application (optional)</label>
+                <select id="docAppSelect">
+                  <option value="">General profile document</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="docFileInput">Select file *</label>
+                <input id="docFileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.docx" required>
+              </div>
+              <div class="field full">
+                <label for="docNotes">Notes for faculty reviewer (optional)</label>
+                <input id="docNotes" maxlength="400" placeholder="Provisional marksheet pending final convocation copy…">
+              </div>
+              <div class="field full form-actions">
+                <button id="docUploadBtn" type="submit" class="primary">Upload to private vault →</button>
+                <span id="docUploadMsg" class="msg inline-msg"></span>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-head wrap-head">
+              <div><h2>My Documents</h2><small id="docCount">0 files</small></div>
+              <div class="toolbar">
+                <input id="docSearch" class="compact-input" placeholder="Search title or filename…">
+                <select id="docCatFilter" class="compact-select">
+                  <option value="all">All categories</option>
+                  <option value="Resume">Resume</option>
+                  <option value="Transcript">Transcript</option>
+                  <option value="Certificate">Certificate</option>
+                  <option value="SOP">SOP</option>
+                  <option value="LOR">LOR</option>
+                  <option value="Test Score">Test Score</option>
+                  <option value="Identity">Identity</option>
+                  <option value="Other">Other</option>
+                </select>
+                <select id="docStatusFilter" class="compact-select">
+                  <option value="all">All statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Verified">Verified</option>
+                  <option value="Needs Revision">Needs Revision</option>
+                </select>
+              </div>
+            </div>
+            <div id="docsList" class="list empty">No documents uploaded yet.</div>
+          </article>
+        </section>
+
+        <!-- SCHOLARSHIPS DIRECTORY PAGE -->
+        <section id="page-scholarships" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">VERIFIED FUNDING &amp; GRANTS</small>
+              <h1>Scholarships &amp; Opportunities</h1>
+              <p>Explore Government, International, University, and Private scholarships with official links and verification dates.</p>
+            </div>
+            <div class="intro-actions">
+              <button type="button" id="schMatchAiBtn" class="ghost-btn" data-page="assistant">✧ AI Eligibility Match →</button>
+            </div>
+          </div>
+
+          <div class="banner">
+            <span>All listings show verified source portals and last-verified dates. Always confirm active intake cycle dates and stipend figures on the official provider page.</span>
+          </div>
+
+          <article class="card">
+            <div class="filter-grid-multi">
+              <div class="field">
+                <label for="schSearch">Keyword search</label>
+                <input id="schSearch" placeholder="Search Chevening, DAAD, NSP, AICTE, Gates, Engineering…">
+              </div>
+              <div class="field">
+                <label for="schCountryFilter">Country / Region</label>
+                <select id="schCountryFilter">
+                  <option value="all">All regions</option>
+                  <option value="india">India</option>
+                  <option value="united kingdom">United Kingdom</option>
+                  <option value="united states">United States</option>
+                  <option value="germany">Germany</option>
+                  <option value="europe">Europe</option>
+                  <option value="switzerland">Switzerland</option>
+                  <option value="canada">Canada</option>
+                  <option value="japan">Japan</option>
+                  <option value="australia">Australia</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="schDegreeFilter">Degree level</label>
+                <select id="schDegreeFilter">
+                  <option value="all">All degrees</option>
+                  <option value="bachelor">Bachelor's</option>
+                  <option value="master">Master's</option>
+                  <option value="phd">PhD / Doctorate</option>
+                  <option value="diploma">Diploma / Certificate</option>
+                </select>
+              </div>
+              <div class="field" style="justify-content:flex-end">
+                <button type="button" id="schResetBtn" class="ghost-btn">Reset filters</button>
+              </div>
+            </div>
+            <div id="schCatStrip" class="pipeline-strip" style="margin-top:12px">
+              <button type="button" class="pipe-pill active" data-sch-cat="all">All Categories</button>
+              <button type="button" class="pipe-pill" data-sch-cat="Government">Government</button>
+              <button type="button" class="pipe-pill" data-sch-cat="International">International</button>
+              <button type="button" class="pipe-pill" data-sch-cat="University">University</button>
+              <button type="button" class="pipe-pill" data-sch-cat="Private">Private</button>
+              <button type="button" class="pipe-pill" data-sch-cat="saved">★ Saved Only</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head wrap-head">
+              <div><h2>Verified Opportunities</h2><small id="schCount">0 scholarships</small></div>
+            </div>
+            <div id="scholarshipsGrid" class="directory"></div>
+          </article>
+        </section>
+
+        <!-- AI ASSISTANT PAGE (7-TOOL AI SUITE) -->
+        <section id="page-assistant" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">GEMINI-POWERED 7-TOOL INTELLIGENCE SUITE</small>
+              <h1>EduTrack AI Studio</h1>
+              <p>Career counselling, university matching, resume scoring, scholarship matching, roadmaps, and admissions guidance.</p>
+            </div>
+            <div class="intro-actions">
+              <span id="aiStatusPill" class="ai-label">✧ GEMINI AI</span>
+              <button id="clearChatBtn" type="button" class="ghost-btn small">Clear chat</button>
+            </div>
+          </div>
+
+          <div id="aiNotice" class="banner hide"></div>
+
+          <div class="pipeline-strip" id="aiToolTabs">
+            <button type="button" class="pipe-pill active" data-ai-tab="chat">💬 Admission Assistant</button>
+            <button type="button" class="pipe-pill" data-ai-tab="career">◈ Career Counsellor</button>
+            <button type="button" class="pipe-pill" data-ai-tab="uni">⌕ University Finder</button>
+            <button type="button" class="pipe-pill" data-ai-tab="resume">▤ Resume Analyzer</button>
+            <button type="button" class="pipe-pill" data-ai-tab="scholarship">◇ Scholarship Matcher</button>
+            <button type="button" class="pipe-pill" data-ai-tab="roadmap">↳ Career Roadmap</button>
+            <button type="button" class="pipe-pill" data-ai-tab="profile">★ Profile Analyzer</button>
+          </div>
+
+          <article id="aiPanelChat" class="card chat ai-panel">
+            <div class="chat-welcome" id="chatWelcome">
+              <div class="orb">✧</div>
+              <h2>What would you like to figure out?</h2>
+              <p>Ask about comparing programmes, preparing SOPs/LORs, understanding timelines, or organizing applications.</p>
+            </div>
+            <div id="messages"></div>
+            <div class="prompts">
+              <button type="button" data-prompt="How should I shortlist universities for a Master's in Computer Science or Data Science?">Shortlist universities</button>
+              <button type="button" data-prompt="Create a step-by-step university application preparation checklist.">Application checklist</button>
+              <button type="button" data-prompt="Compare studying in the US, UK, Canada, and Germany for international students.">Compare countries</button>
+              <button type="button" data-prompt="What makes a strong Statement of Purpose (SOP) and recommendation letter?">SOP &amp; LOR tips</button>
+            </div>
+            <form id="chatForm" class="chat-form">
+              <input id="chatInput" placeholder="Ask EduTrack AI anything about higher education…" required>
+              <button id="chatSendBtn" type="submit" aria-label="Send message">↑</button>
+            </form>
+            <p class="fine">AI responses are guidance only. Always verify official tuition fees, deadlines, and admission rules on university websites.</p>
+          </article>
+
+          <article id="aiPanelCareer" class="card ai-panel hide">
+            <div class="card-head"><div><h2>AI Career Counsellor</h2><p class="sub">Synthesizes your skills, interests, GPA, and education history into tailored higher-ed career tracks.</p></div></div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="aiCareerWorkPref">Preferred trajectory</label>
+                <select id="aiCareerWorkPref">
+                  <option value="Balanced research & industry">Balanced research &amp; industry</option>
+                  <option value="Software & Applied Tech Leadership">Applied engineering &amp; software</option>
+                  <option value="Academic Research & PhD">Academic research &amp; PhD</option>
+                  <option value="Management, Policy & Entrepreneurship">Management &amp; entrepreneurship</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="aiCareerFocus">Specific interests or questions (optional)</label>
+                <input id="aiCareerFocus" placeholder="e.g., AI systems, fintech product roles, robotics research…">
+              </div>
+              <div class="field full form-actions">
+                <button type="button" id="aiCareerBtn" class="primary">Generate career guidance ✧</button>
+              </div>
+            </div>
+            <div id="aiCareerOut" class="ai-result-box"></div>
+          </article>
+
+          <article id="aiPanelUni" class="card ai-panel hide">
+            <div class="card-head"><div><h2>AI University Recommendation</h2><p class="sub">Matches your academic background against EduTrack's verified global catalog across Ambitious, Target, and Safe options.</p></div></div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="aiUniCountry">Target country or region</label>
+                <input id="aiUniCountry" placeholder="Leave blank to use profile countries, or e.g. Germany, United Kingdom">
+              </div>
+              <div class="field">
+                <label for="aiUniCourse">Preferred field / course</label>
+                <input id="aiUniCourse" placeholder="e.g., Data Science, Mechanical Engineering">
+              </div>
+              <div class="field full">
+                <label for="aiUniBudget">Budget &amp; scholarship priority (optional)</label>
+                <input id="aiUniBudget" placeholder="e.g., Low tuition public universities in Europe or scholarship-friendly MS">
+              </div>
+              <div class="field full form-actions">
+                <button type="button" id="aiUniBtn" class="primary">Recommend universities ✧</button>
+              </div>
+            </div>
+            <div id="aiUniOut" class="ai-result-box"></div>
+          </article>
+
+          <article id="aiPanelResume" class="card ai-panel hide">
+            <div class="card-head"><div><h2>AI Resume Analyzer</h2><p class="sub">Scan a PDF/TXT/Image resume from your Document Vault or paste resume text for honest scoring and skill gap tips.</p></div></div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="aiResumeDocSelect">Analyze file from Document Vault (optional)</label>
+                <select id="aiResumeDocSelect">
+                  <option value="">Paste text below instead…</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="aiResumeRole">Target admission programme / role</label>
+                <input id="aiResumeRole" placeholder="e.g., MSc Computer Science / ML Engineer Intern">
+              </div>
+              <div class="field full">
+                <label for="aiResumeText">Or paste your resume text here</label>
+                <textarea id="aiResumeText" rows="5" placeholder="Paste education, projects, internships, skills, and achievements…"></textarea>
+              </div>
+              <div class="field full form-actions">
+                <button type="button" id="aiResumeBtn" class="primary">Analyze resume &amp; generate score ✧</button>
+              </div>
+            </div>
+            <div id="aiResumeOut" class="ai-result-box"></div>
+          </article>
+
+          <article id="aiPanelScholarship" class="card ai-panel hide">
+            <div class="card-head"><div><h2>AI Scholarship Finder</h2><p class="sub">Evaluates your eligibility against EduTrack's verified Government, International, University, and Private scholarships.</p></div></div>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="aiSchNeedNote">Additional background / funding notes (optional)</label>
+                <input id="aiSchNeedNote" placeholder="e.g., 2.5 years work experience, Indian resident applying for UK MS, need-based grant preferred…">
+              </div>
+              <div class="field full form-actions">
+                <button type="button" id="aiSchBtn" class="primary">Find matching verified scholarships ✧</button>
+              </div>
+            </div>
+            <div id="aiSchOut" class="ai-result-box"></div>
+          </article>
+
+          <article id="aiPanelRoadmap" class="card ai-panel hide">
+            <div class="card-head"><div><h2>AI Career Roadmap Generator</h2><p class="sub">Builds phased milestones covering skills, portfolio projects, certifications, and deliverables.</p></div></div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="aiRoadGoal">Target milestone or career goal</label>
+                <input id="aiRoadGoal" placeholder="e.g., Admit to Top MS AI programme / Cloud Solutions Engineer">
+              </div>
+              <div class="field">
+                <label for="aiRoadTimeframe">Planning horizon</label>
+                <select id="aiRoadTimeframe">
+                  <option value="6 Months">6 Months (Intensive Sprint)</option>
+                  <option value="12 Months" selected>12 Months (Standard Intake Prep)</option>
+                  <option value="24 Months">24 Months (Long-Term Foundation)</option>
+                </select>
+              </div>
+              <div class="field full form-actions">
+                <button type="button" id="aiRoadBtn" class="primary">Generate phased roadmap ✧</button>
+              </div>
+            </div>
+            <div id="aiRoadOut" class="ai-result-box"></div>
+          </article>
+
+          <article id="aiPanelProfile" class="card ai-panel hide">
+            <div class="card-head"><div><h2>AI Student Profile Analyzer</h2><p class="sub">Audits your academic metrics, skills, tracked applications, and uploaded documents to surface gaps and faculty discussion points.</p></div></div>
+            <div class="form-actions" style="margin-bottom:14px">
+              <button type="button" id="aiProfAnalyzeBtn" class="primary">Run complete profile audit ✧</button>
+            </div>
+            <div id="aiProfAnalyzeOut" class="ai-result-box"></div>
+          </article>
+        </section>
+
+        <!-- PROFILE & ACCOUNT SETTINGS PAGE -->
+        <section id="page-profile" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">ACCOUNT &amp; ACADEMIC PROFILE</small>
+              <h1>Profile &amp; Settings</h1>
+              <p>Keep your academic preferences updated for better planning and AI guidance.</p>
+            </div>
+          </div>
+
+          <div class="profile-grid">
+            <article class="card">
+              <h2>Academic profile</h2>
+              <p>Update your personal and higher-education target information.</p>
+              <form id="profileForm" class="form-grid">
+                <div class="field">
+                  <label for="profName">Full name *</label>
+                  <input id="profName" required minlength="2" maxlength="80">
+                </div>
+                <div class="field">
+                  <label for="profPhone">Phone number</label>
+                  <input id="profPhone" placeholder="+91 98765 43210">
+                </div>
+                <div class="field">
+                  <label for="profCountry">Country of residence</label>
+                  <input id="profCountry" placeholder="India">
+                </div>
+                <div class="field full inst-field-wrap">
+                  <label id="profInstLabel" for="profInstitution">College / Institution</label>
+                  <input id="profInstitution" type="text" placeholder="Type 3+ chars to search global institutions…" autocomplete="off">
+                  <div id="profInstDropdown" class="inst-dropdown hide"></div>
+                  <div id="profInstSelected" class="inst-selected hide"></div>
+                </div>
+                <div class="field">
+                  <label for="profDegree">Target degree level</label>
+                  <select id="profDegree">
+                    <option value="">Select degree…</option>
+                    <option value="Bachelor's">Bachelor's</option>
+                    <option value="Master's">Master's</option>
+                    <option value="PhD / Doctorate">PhD / Doctorate</option>
+                    <option value="MBA">MBA</option>
+                    <option value="Diploma / Certificate">Diploma / Certificate</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="profField">Target field of study</label>
+                  <input id="profField" placeholder="Computer Science / Data Science">
+                </div>
+                <div class="field">
+                  <label for="profGpa">Current GPA / Percentage</label>
+                  <input id="profGpa" placeholder="8.7 / 10 or 3.7 / 4.0">
+                </div>
+                <div class="field">
+                  <label for="profBudget">Target annual tuition budget</label>
+                  <select id="profBudget">
+                    <option value="">Select budget range…</option>
+                    <option value="Under $10,000 / year">Under $10,000 / year</option>
+                    <option value="$10,000 – $25,000 / year">$10,000 – $25,000 / year</option>
+                    <option value="$25,000 – $45,000 / year">$25,000 – $45,000 / year</option>
+                    <option value="$45,000+ / year">$45,000+ / year</option>
+                    <option value="Scholarship / Funded Only">Scholarship / Funded Only</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="profPrefCountries">Preferred study countries</label>
+                  <input id="profPrefCountries" placeholder="United Kingdom, Germany, Canada">
+                </div>
+                <div class="field full">
+                  <label for="profSkills">Skills (comma separated)</label>
+                  <input id="profSkills" placeholder="Python, Data Analysis, JavaScript, AutoCAD, Communication">
+                </div>
+                <div class="field full">
+                  <label for="profInterests">Academic &amp; research interests (comma separated)</label>
+                  <input id="profInterests" placeholder="Artificial Intelligence, Embedded Systems, FinTech">
+                </div>
+                <div class="field full">
+                  <label for="profAchievements">Achievements, awards &amp; certifications (comma separated)</label>
+                  <input id="profAchievements" placeholder="Dean's List 2025, SIH Finalist, AWS Cloud Practitioner">
+                </div>
+                <div class="field full">
+                  <label for="profCareerGoals">Career goals &amp; target roles</label>
+                  <textarea id="profCareerGoals" rows="2" placeholder="Describe your target roles, industries, or long-term research goals…"></textarea>
+                </div>
+                <div class="field full">
+                  <div class="card-head wrap-head" style="margin-bottom:8px">
+                    <label style="margin:0">Educational background</label>
+                    <button type="button" id="addEduRowBtn" class="ghost-btn small">+ Add qualification</button>
+                  </div>
+                  <div id="eduHistoryList" class="stack-col"></div>
+                </div>
+                <div class="field full">
+                  <label for="profBio">Academic summary &amp; background</label>
+                  <textarea id="profBio" rows="2" placeholder="Brief summary of your background and projects…"></textarea>
+                </div>
+                <div class="field full form-actions">
+                  <button type="submit" class="primary">Save profile changes</button>
+                  <span id="profileMsg" class="msg inline-msg"></span>
+                </div>
+              </form>
+            </article>
+
+            <div class="stack-col">
+              <article class="card">
+                <h2>Account details</h2>
+                <div class="account-meta">
+                  <div><small>Email</small><b id="acctEmail">—</b></div>
+                  <div><small>Role</small><b id="acctRole">—</b></div>
+                  <div><small>Status</small><b id="acctVerified">—</b></div>
+                  <div><small>Sign-in method</small><b id="acctProvider">—</b></div>
+                </div>
+                <div id="studentReportActions" class="form-actions" style="margin-top:14px">
+                  <button type="button" id="profDownloadReportBtn" class="ghost-btn small">Download Progress Report (HTML)</button>
+                  <button type="button" id="profExportJsonBtn" class="ghost-btn small">Export JSON</button>
+                </div>
+              </article>
+
+              <article class="card">
+                <h2 id="pwCardTitle">Change password</h2>
+                <p id="pwCardDesc">Update your account password. Requires uppercase, lowercase, number, and 8+ characters.</p>
+                <form id="passwordForm">
+                  <div id="currentPwGroup">
+                    <label for="currentPassword">Current password</label>
+                    <input id="currentPassword" type="password" autocomplete="current-password">
+                  </div>
+                  <label for="newPassword">New password</label>
+                  <input id="newPassword" type="password" minlength="8" required autocomplete="new-password">
+                  <label for="confirmNewPassword">Confirm new password</label>
+                  <input id="confirmNewPassword" type="password" minlength="8" required autocomplete="new-password">
+                  <button type="submit" class="primary wide">Update password</button>
+                  <p id="passwordMsg" class="msg"></p>
+                </form>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- TEACHER DASHBOARD PAGE -->
+        <section id="page-staff" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">TEACHER PORTAL</small>
+              <h1>Teacher Dashboard</h1>
+              <p>Monitor registered students, identify guidance needs, verify documents, and update application stages.</p>
+            </div>
+            <div class="intro-actions">
+              <button type="button" id="downloadCohortCsvBtn" class="ghost-btn">Export Cohort CSV ↓</button>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <article class="kpi-card"><small>Registered students</small><b id="staffStudentCount">0</b><span>Student accounts</span></article>
+            <article class="kpi-card"><small>Total applications</small><b id="staffAppCount">0</b><span>Across all students</span></article>
+            <article class="kpi-card"><small>Under review</small><b id="staffReviewCount">0</b><span>In review pipeline</span></article>
+            <article class="kpi-card"><small>Accepted offers</small><b id="staffAcceptedCount">0</b><span>Confirmed acceptances</span></article>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div><small class="eyebrow">PIPELINE ANALYTICS</small><h2>All student applications by stage</h2></div>
+            </div>
+            <div id="staffStageChart" class="chart-box"></div>
+          </article>
+
+          <div class="subtabs">
+            <button type="button" class="subtab active" data-staff-tab="applications">Application Review Queue</button>
+            <button type="button" class="subtab" data-staff-tab="students">Registered Students</button>
+            <button type="button" class="subtab" data-staff-tab="documents">Documents Verification</button>
+            <button type="button" class="subtab" data-staff-tab="guidance">Guidance Queue &amp; Analytics</button>
+          </div>
+
+          <article id="staffApplicationsTab" class="card">
+            <div class="card-head wrap-head">
+              <div><h2>Student Applications</h2><small id="staffQueueCount">0 applications</small></div>
+              <div class="toolbar">
+                <input id="staffAppSearch" class="compact-input" placeholder="Search student, university, course…">
+                <select id="staffStageFilter" class="compact-select">
+                  <option value="all">All stages</option>
+                  <option value="Interested">Interested</option>
+                  <option value="Applied">Applied</option>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Accepted">Accepted</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+            <div id="staffAppsList" class="table-wrap"></div>
+          </article>
+
+          <article id="staffStudentsTab" class="card hide">
+            <div class="card-head wrap-head">
+              <div><h2>Registered Students</h2><small id="staffStudentsTotal">0 students</small></div>
+              <div class="toolbar">
+                <input id="staffStudentSearch" class="compact-input" placeholder="Search name, email, college, field…">
+                <input id="staffLocFilter" class="compact-input" style="width:180px" placeholder="City / State / Country…">
+                <select id="staffVerifiedFilter" class="compact-select">
+                  <option value="all">All statuses</option>
+                  <option value="verified">Verified only</option>
+                  <option value="unverified">Unverified only</option>
+                </select>
+              </div>
+            </div>
+            <div id="staffStudentsList" class="list"></div>
+          </article>
+
+          <article id="staffDocumentsTab" class="card hide">
+            <div class="card-head wrap-head">
+              <div><h2>Student Document Verification</h2><small id="staffDocCount">0 documents</small></div>
+              <div class="toolbar">
+                <input id="staffDocSearch" class="compact-input" placeholder="Search student, document, category…">
+                <select id="staffDocStatusFilter" class="compact-select">
+                  <option value="all">All statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Verified">Verified</option>
+                  <option value="Needs Revision">Needs Revision</option>
+                </select>
+              </div>
+            </div>
+            <div id="staffDocsList" class="table-wrap"></div>
+          </article>
+
+          <article id="staffGuidanceTab" class="card hide">
+            <div class="card-head wrap-head">
+              <div><small class="eyebrow">PROACTIVE MENTORING</small><h2>Students Needing Guidance</h2><small id="staffGuidanceCount">0 flagged</small></div>
+            </div>
+            <div id="staffGuidanceList" class="list empty" style="margin-bottom:18px">All tracked students are currently on schedule.</div>
+            <div class="charts-grid">
+              <article class="card" style="margin:0">
+                <h3>Top target countries</h3>
+                <div id="staffCountriesChart" class="chart-box"></div>
+              </article>
+              <article class="card" style="margin:0">
+                <h3>Most applied universities</h3>
+                <div id="staffUnisChart" class="chart-box"></div>
+              </article>
+            </div>
+          </article>
+        </section>
+
+        <!-- ADMIN & SUPER ADMIN DASHBOARD PAGE -->
+        <section id="page-admin" class="page hide">
+          <div class="intro">
+            <div>
+              <small id="adminEyebrow" class="eyebrow">PLATFORM ADMINISTRATION</small>
+              <h1 id="adminHeading">Admin Dashboard</h1>
+              <p id="adminSubheading">Approve Teacher accounts, monitor statistics, and manage users.</p>
+            </div>
+            <div class="intro-actions">
+              <button id="adminExportAnalyticsBtn" type="button" class="ghost-btn">Export Analytics CSV ↓</button>
+              <button id="openCreateUserBtn" type="button" class="primary">+ Create Account</button>
+            </div>
+          </div>
+
+          <div id="adminSuspiciousBanner" class="banner hide"></div>
+
+          <div class="metrics">
+            <article class="kpi-card"><small>Total users</small><b id="admTotalUsers">0</b><span id="admRoleSummary">0 students · 0 teachers</span></article>
+            <article class="kpi-card"><small>Pending teacher requests</small><b id="admPendingTeachers">0</b><span>Awaiting admin approval</span></article>
+            <article class="kpi-card"><small>Platform applications</small><b id="admTotalApps">0</b><span id="admFavSummary">0 saved universities</span></article>
+            <article class="kpi-card"><small>Acceptance rate</small><b id="admAcceptRate">0%</b><span>Of decided applications</span></article>
+          </div>
+
+          <!-- Pending Teacher Approvals Queue -->
+          <article id="pendingTeachersCard" class="card highlight-card">
+            <div class="card-head wrap-head">
+              <div>
+                <small class="eyebrow">TEACHER APPROVAL QUEUE</small>
+                <h2>Pending Teacher Enrollments</h2>
+              </div>
+              <span id="pendingCountPill" class="status under-review">0 pending</span>
+            </div>
+            <div id="pendingTeachersList" class="list"></div>
+          </article>
+
+          <!-- Pending Institution Addition Requests -->
+          <article id="instRequestsCard" class="card hide">
+            <div class="card-head wrap-head">
+              <div>
+                <small class="eyebrow">INSTITUTION DIRECTORY</small>
+                <h2>Requested Institutions</h2>
+              </div>
+              <span id="instReqCountPill" class="status">0 pending</span>
+            </div>
+            <div id="instRequestsList" class="list"></div>
+          </article>
+
+          <!-- Manage Verified Institution Directory -->
+          <article id="adminInstitutionsCard" class="card">
+            <div class="card-head wrap-head">
+              <div>
+                <small class="eyebrow">GLOBAL DIRECTORY MANAGEMENT</small>
+                <h2>Verified Institutions</h2>
+                <small id="adminInstCount">0 records</small>
+              </div>
+              <div class="toolbar">
+                <input id="adminInstSearch" class="compact-input" placeholder="Search institution, city, country…">
+                <button id="openAddInstBtn" type="button" class="primary">+ Add Institution</button>
+              </div>
+            </div>
+            <div id="adminInstitutionsList" class="table-wrap"></div>
+          </article>
+
+          <!-- Manage Verified Scholarships Directory -->
+          <article id="adminScholarshipsCard" class="card">
+            <div class="card-head wrap-head">
+              <div>
+                <small class="eyebrow">FUNDING DIRECTORY</small>
+                <h2>Verified Scholarships</h2>
+                <small id="adminSchCount">0 records</small>
+              </div>
+              <button id="openAddSchBtn" type="button" class="primary">+ Add Scholarship</button>
+            </div>
+            <div id="adminScholarshipsList" class="table-wrap"></div>
+          </article>
+
+          <!-- Super Admin: College Admins Supervision -->
+          <article id="superAdminPanel" class="card super-card hide">
+            <div class="card-head wrap-head">
+              <div>
+                <small class="eyebrow">SUPER ADMIN SUPERVISION</small>
+                <h2>College Administrators</h2>
+                <p class="sub">Create College Admin accounts and supervise their activity across institutions.</p>
+              </div>
+              <button id="openCreateCollegeAdminBtn" type="button" class="primary">+ Create College Admin</button>
+            </div>
+            <div id="collegeAdminsList" class="table-wrap"></div>
+          </article>
+
+          <div class="charts-grid">
+            <article class="card">
+              <div class="card-head"><div><small class="eyebrow">USER DISTRIBUTION</small><h2>Accounts by role</h2></div></div>
+              <div id="adminRoleChart" class="chart-box"></div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><small class="eyebrow">PLATFORM PIPELINE</small><h2>Applications by stage</h2></div></div>
+              <div id="adminStageChart" class="chart-box"></div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-head"><div><small class="eyebrow">DESTINATION DEMAND</small><h2>Top target countries</h2></div></div>
+            <div id="adminCountryChart" class="chart-box"></div>
+          </article>
+
+          <div class="charts-grid">
+            <article class="card">
+              <div class="card-head"><div><small class="eyebrow">INSTITUTION DEMAND</small><h2>Top applied universities</h2></div></div>
+              <div id="adminUniChart" class="chart-box"></div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><small class="eyebrow">PROGRAMME TRENDS</small><h2>Top target courses</h2></div></div>
+              <div id="adminCourseChart" class="chart-box"></div>
+            </article>
+          </div>
+
+          <article id="adminAuditCard" class="card">
+            <div class="card-head wrap-head">
+              <div>
+                <small class="eyebrow">SECURITY &amp; COMPLIANCE</small>
+                <h2>Audit Logs &amp; Suspicious Activity</h2>
+                <small id="adminAuditCount">0 events</small>
+              </div>
+              <div class="toolbar">
+                <input id="adminAuditSearch" class="compact-input" placeholder="Search actor, action, IP…">
+                <select id="adminAuditSeverity" class="compact-select">
+                  <option value="all">All severities</option>
+                  <option value="alert">Alerts only</option>
+                  <option value="warn">Warnings</option>
+                  <option value="info">Info</option>
+                </select>
+              </div>
+            </div>
+            <div id="adminAuditList" class="table-wrap"></div>
+          </article>
+
+          <article id="superSettingsPanel" class="card super-card hide">
+            <div class="card-head wrap-head">
+              <div>
+                <small class="eyebrow">SUPER ADMIN SYSTEM CONTROL</small>
+                <h2>Platform Settings &amp; Backups</h2>
+                <p class="sub">Configure global upload limits, deadline alert lead time, community policies, and manual DB snapshots.</p>
+              </div>
+              <button type="button" id="adminBackupBtn" class="primary small">Create Snapshot Backup</button>
+            </div>
+            <form id="adminSettingsForm" class="form-grid">
+              <div class="field full">
+                <label for="setTagline">Platform tagline</label>
+                <input id="setTagline" maxlength="160">
+              </div>
+              <div class="field">
+                <label for="setMaxUploadMb">Max document upload size (MB)</label>
+                <input id="setMaxUploadMb" type="number" min="1" max="10" value="5">
+              </div>
+              <div class="field">
+                <label for="setReminderDays">Deadline reminder lead time (days)</label>
+                <input id="setReminderDays" type="number" min="1" max="60" value="14">
+              </div>
+              <div class="field full" style="display:flex;gap:18px;flex-wrap:wrap">
+                <label class="check-label"><input id="setGlobalComm" type="checkbox"> Enable student community discussions</label>
+                <label class="check-label"><input id="setAllowTeacherSignup" type="checkbox"> Allow new faculty/teacher sign-up requests</label>
+              </div>
+              <div class="field full form-actions">
+                <button type="submit" class="primary small">Save platform settings</button>
+                <span id="adminSettingsMsg" class="msg inline-msg"></span>
+              </div>
+            </form>
+            <div style="margin-top:16px">
+              <label>Recent Database Backups</label>
+              <div id="adminBackupsList" class="list empty" style="margin-top:8px">No snapshots recorded yet.</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head wrap-head">
+              <div><h2>User &amp; Role Management</h2><small id="adminUserCount">0 users</small></div>
+              <div class="toolbar">
+                <input id="adminUserSearch" class="compact-input" placeholder="Search name, email, or college…">
+                <input id="adminLocFilter" class="compact-input" style="width:180px" placeholder="City / State / Country…">
+                <select id="adminRoleFilter" class="compact-select">
+                  <option value="all">All roles</option>
+                  <option value="student">Students</option>
+                  <option value="teacher">Teachers</option>
+                  <option value="admin">College Admins</option>
+                  <option value="superadmin">Super Admins</option>
+                </select>
+              </div>
+            </div>
+            <div id="adminUsersList" class="table-wrap"></div>
+          </article>
+        </section>
+
+        <!-- UPDATES & ANNOUNCEMENTS PAGE -->
+        <section id="page-updates" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">WORKSHOPS · HACKATHONS · NOTICES</small>
+              <h1>Updates &amp; Announcements</h1>
+              <p id="updatesSubtitle">Platform and college updates relevant to your role.</p>
+            </div>
+          </div>
+
+          <article id="composeUpdateCard" class="card hide">
+            <h2 id="composeUpdateTitle">Post an Update</h2>
+            <p id="composeUpdateDesc" class="sub">Broadcast workshops, hackathons, opportunities, or application notices.</p>
+            <form id="announcementForm" class="form-grid">
+              <div class="field">
+                <label for="annTitle">Title *</label>
+                <input id="annTitle" required minlength="3" maxlength="140" placeholder="National AI Hackathon 2027">
+              </div>
+              <div class="field">
+                <label for="annCategory">Category</label>
+                <select id="annCategory">
+                  <option value="Workshop">Workshop</option>
+                  <option value="Hackathon">Hackathon</option>
+                  <option value="Opportunity">Opportunity</option>
+                  <option value="Application Notice">Application Notice</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+              <div class="field" id="annAudienceWrap">
+                <label for="annAudience">Target audience</label>
+                <select id="annAudience">
+                  <option value="all">Both Teachers &amp; Students</option>
+                  <option value="students">Students only</option>
+                  <option value="teachers">Teachers only</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="annLink">Reference link (optional)</label>
+                <input id="annLink" type="url" placeholder="https://example.edu/event">
+              </div>
+              <div class="field full">
+                <label for="annBody">Details *</label>
+                <textarea id="annBody" rows="3" required minlength="5" maxlength="2000" placeholder="Share registration dates, eligibility, or action steps…"></textarea>
+              </div>
+              <div class="field full form-actions">
+                <button type="submit" class="primary">Publish update →</button>
+                <span id="annMsg" class="msg inline-msg"></span>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div><h2>Notice Board</h2><small id="updatesCount">0 updates</small></div>
+            </div>
+            <div id="announcementsList" class="list"></div>
+          </article>
+        </section>
+
+        <!-- TEACHER <-> STUDENT COLLEGE CHAT PAGE -->
+        <section id="page-messages" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">SAME-COLLEGE DIRECT CONTACT</small>
+              <h1>College Messages</h1>
+              <p id="messagesSubtitle">Direct messaging between students and teachers of your college.</p>
+            </div>
+          </div>
+
+          <div class="msg-shell">
+            <article class="card msg-contacts">
+              <h2 id="contactsHeading">Contacts</h2>
+              <div id="contactsList" class="list"></div>
+            </article>
+            <article class="card msg-thread">
+              <div class="card-head">
+                <div>
+                  <h2 id="activePeerName">Select a contact</h2>
+                  <small id="activePeerMeta" style="color:var(--muted)">Choose someone from your college to start messaging.</small>
+                </div>
+              </div>
+              <div id="directMessagesBox" class="dm-box"></div>
+              <form id="directMessageForm" class="chat-form hide">
+                <input id="directMessageInput" placeholder="Write a message to your college contact…" maxlength="2000" required>
+                <button type="submit" aria-label="Send message">↑</button>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <!-- NOTIFICATIONS & REMINDERS PAGE -->
+        <section id="page-notifications" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">ALERTS · DEADLINES · PREFERENCES</small>
+              <h1>Notifications &amp; Reminders</h1>
+              <p>Stay on top of application status changes, admission &amp; scholarship cutoffs, and faculty updates.</p>
+            </div>
+            <div class="intro-actions">
+              <button type="button" id="scanDeadlinesBtn" class="ghost-btn small">Scan Deadlines Now</button>
+              <button type="button" id="markAllReadBtn" class="primary small">Mark All Read</button>
+            </div>
+          </div>
+
+          <div class="overview-grid">
+            <article class="card">
+              <div class="card-head wrap-head">
+                <div><h2>Inbox</h2><small id="notifCount">0 alerts</small></div>
+              </div>
+              <div id="notifFilterStrip" class="pipeline-strip" style="margin-bottom:12px">
+                <button type="button" class="pipe-pill active" data-notif-filter="all">All</button>
+                <button type="button" class="pipe-pill" data-notif-filter="unread">Unread</button>
+                <button type="button" class="pipe-pill" data-notif-filter="deadline">Deadlines</button>
+                <button type="button" class="pipe-pill" data-notif-filter="application">Applications</button>
+                <button type="button" class="pipe-pill" data-notif-filter="scholarship">Scholarships</button>
+                <button type="button" class="pipe-pill" data-notif-filter="document">Documents</button>
+                <button type="button" class="pipe-pill" data-notif-filter="announcement">Notices</button>
+              </div>
+              <div id="notificationsList" class="list empty">You are all caught up.</div>
+            </article>
+
+            <article class="card">
+              <div class="card-head wrap-head">
+                <div><small class="eyebrow">DELIVERY CHANNELS</small><h2>Notification Preferences</h2></div>
+                <span id="notifSmtpBadge" class="status">Checking email…</span>
+              </div>
+              <p class="sub">Control which in-app and Gmail SMTP email alerts EduTrack sends you.</p>
+              <form id="notifPrefsForm" class="stack-col" style="margin-top:12px">
+                <label class="pref-toggle"><input id="prefInApp" type="checkbox"> <span>In-app notifications &amp; deadline reminders</span></label>
+                <label class="pref-toggle"><input id="prefEmailApps" type="checkbox"> <span>Email on application stage updates, guidance &amp; document reviews</span></label>
+                <label class="pref-toggle"><input id="prefEmailDeadlines" type="checkbox"> <span>Email admission &amp; scholarship deadline reminders</span></label>
+                <label class="pref-toggle"><input id="prefEmailAnn" type="checkbox"> <span>Email faculty &amp; platform announcements</span></label>
+                <div class="form-actions" style="margin-top:8px">
+                  <button type="submit" class="primary small">Save preferences</button>
+                  <span id="notifPrefsMsg" class="msg inline-msg"></span>
+                </div>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <!-- MODERATED STUDENT & FACULTY COMMUNITY PAGE -->
+        <section id="page-community" class="page hide">
+          <div class="intro">
+            <div>
+              <small class="eyebrow">ACADEMIC · CAREER · PROJECT COLLABORATION</small>
+              <h1>Student Community</h1>
+              <p>Discuss admissions, find project collaborators, share insights, and report inappropriate posts cleanly.</p>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="card-head"><div><h2>Start a discussion</h2><p class="sub">Share questions or project ideas respectfully. Private contact info is never exposed.</p></div></div>
+            <form id="communityForm" class="form-grid">
+              <div class="field">
+                <label for="commTitle">Discussion title *</label>
+                <input id="commTitle" required minlength="4" maxlength="140" placeholder="e.g., Looking for ML/FastAPI teammate for IEEE paper or MSc Germany timeline tips">
+              </div>
+              <div class="field">
+                <label for="commTopic">Topic *</label>
+                <select id="commTopic">
+                  <option value="Academic">Academic</option>
+                  <option value="Career Guidance">Career Guidance</option>
+                  <option value="Project Collaboration">Project Collaboration</option>
+                  <option value="Admissions">Admissions</option>
+                  <option value="Scholarships">Scholarships</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="commVisibility">Audience visibility</label>
+                <select id="commVisibility">
+                  <option value="global">Global EduTrack Community</option>
+                  <option value="college">My College Only</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="commTags">Tags (comma separated)</label>
+                <input id="commTags" placeholder="AI, Germany, Research, SOP">
+              </div>
+              <div class="field full">
+                <label for="commBody">Details *</label>
+                <textarea id="commBody" rows="3" required minlength="10" maxlength="2500" placeholder="Share clear context, skills needed, or your question…"></textarea>
+              </div>
+              <div class="field full form-actions">
+                <button type="submit" id="commSubmitBtn" class="primary">Publish discussion →</button>
+                <span id="commPostMsg" class="msg inline-msg"></span>
+              </div>
+            </form>
+          </article>
+
+          <article id="commModerationCard" class="card highlight-card hide">
+            <div class="card-head wrap-head">
+              <div><small class="eyebrow">MODERATION QUEUE</small><h2>Reported Discussions</h2><small id="commReportsCount">0 pending</small></div>
+            </div>
+            <div id="commReportsList" class="list empty">No flagged posts awaiting review.</div>
+          </article>
+
+          <article class="card">
+            <div class="card-head wrap-head">
+              <div><h2>Discussions</h2><small id="commCount">0 posts</small></div>
+              <div class="toolbar">
+                <input id="commSearch" class="compact-input" placeholder="Search topic, title, tags…">
+                <select id="commScopeFilter" class="compact-select">
+                  <option value="all">All visible</option>
+                  <option value="college">My college only</option>
+                </select>
+              </div>
+            </div>
+            <div id="commTopicStrip" class="pipeline-strip" style="margin-bottom:14px">
+              <button type="button" class="pipe-pill active" data-comm-topic="all">All Topics</button>
+              <button type="button" class="pipe-pill" data-comm-topic="Academic">Academic</button>
+              <button type="button" class="pipe-pill" data-comm-topic="Career Guidance">Career Guidance</button>
+              <button type="button" class="pipe-pill" data-comm-topic="Project Collaboration">Project Collaboration</button>
+              <button type="button" class="pipe-pill" data-comm-topic="Admissions">Admissions</button>
+              <button type="button" class="pipe-pill" data-comm-topic="Scholarships">Scholarships</button>
+              <button type="button" class="pipe-pill" data-comm-topic="General">General</button>
+            </div>
+            <div id="communityList" class="stack-col empty">No discussions yet. Start the first thread above!</div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </section>
+
+  <!-- REUSABLE MODAL -->
+  <div id="modalOverlay" class="modal-overlay hide" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <small id="modalEyebrow" class="eyebrow">DETAILS</small>
+          <h2 id="modalTitle">Modal</h2>
+        </div>
+        <button id="modalClose" type="button" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- OFFICIAL WELCOME 10-SECOND POPUP -->
+  <div id="welcomeOverlay" class="welcome-overlay hide" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-card">
+      <div class="welcome-pill"><span class="welcome-pill-dot"></span> OFFICIAL WELCOME</div>
+      <h2 id="welcomeTitle" class="welcome-title">Welcome to Edu<span>Track!</span></h2>
+      <p class="welcome-sub">One Platform. Every Opportunity. A Clearer Path to the Future.</p>
+
+      <div class="welcome-visitor-box">
+        <div class="welcome-visitor-icon" aria-hidden="true">👥</div>
+        <div class="welcome-visitor-body">
+          <small class="welcome-visitor-label">TOTAL VISITS</small>
+          <div class="welcome-visitor-row">
+            <b id="welcomeVisitorCount" class="welcome-visitor-num">—</b>
+            <span class="welcome-live-pill"><span class="welcome-live-dot"></span> LIVE</span>
+          </div>
+          <small id="welcomePlatformMeta" class="welcome-meta-sub">Higher Education &amp; Career Platform</small>
+        </div>
+      </div>
+
+      <div class="welcome-highlights">
+        <div class="welcome-item">
+          <span class="w-dot dot-red"></span>
+          <div><b>Global University Explorer &amp; Compare</b> — search worldwide institutions and compare up to 4 side-by-side</div>
+        </div>
+        <div class="welcome-item">
+          <span class="w-dot dot-orange"></span>
+          <div><b>7-Tool Gemini AI Studio</b> — Career Counsellor, Resume Analyzer, University &amp; Scholarship Matchers</div>
+        </div>
+        <div class="welcome-item">
+          <span class="w-dot dot-green"></span>
+          <div><b>Application Tracker &amp; Private Vault</b> — 5 admission stages, document checklists, deadlines &amp; verification</div>
+        </div>
+        <div class="welcome-item">
+          <span class="w-dot dot-blue"></span>
+          <div><b>Verified Scholarships &amp; College Community</b> — official grant links, role-scoped guidance &amp; smart alerts</div>
+        </div>
+      </div>
+
+      <div class="welcome-footer">
+        <div class="welcome-progress-col">
+          <div class="welcome-progress-track">
+            <div id="welcomeProgressBar" class="welcome-progress-bar"></div>
+          </div>
+          <small id="welcomeCountdownText" class="welcome-countdown-text">Please wait 10 seconds...</small>
+        </div>
+        <button id="welcomeConfirmBtn" type="button" class="welcome-confirm-btn" disabled>Yes, I Understood ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+EDUTRACK — AI-POWERED HIGHER EDUCATION & STUDENT CAREER PLATFORM
+"One Platform. Every Opportunity. A Clearer Path to the Future."
+
+WINDOWS QUICK START:
+1. Open folder: C:\Users\yashw\Downloads\EduTrack_Pro_Windows\EduTrack_Pro_Windows
+2. Click the File Explorer address bar, type cmd (or powershell), and press Enter.
+3. Run: npm install   (skip if node_modules already exists)
+4. Verify your .env file has SESSION_SECRET, SMTP credentials, and GEMINI_API_KEY (never share .env).
+5. Start the server:
+   node server.js
+6. Open in your browser:
+   http://localhost:3000   (or http://edutrack.localhost:3000)
+7. Manage roles from CLI if needed:
+   node scripts/manage-role.js user@college.edu superadmin
